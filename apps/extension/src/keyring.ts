@@ -4,7 +4,7 @@
  * (in-memory, cleared when the browser closes), so keys never sit unencrypted
  * on disk and survive service-worker restarts within a session.
  */
-import { KeyPair, bytesToHex, hexToBytes } from '@ngchain/sdk';
+import { KeyPair, SigScheme, bytesToHex, hexToBytes } from '@ngchain/sdk';
 
 interface Vault {
   salt: string;
@@ -42,6 +42,11 @@ export class Keyring {
     return this.keys.map((k) => k.address);
   }
 
+  /** Accounts with their signature scheme (for the UI to label PQ vs classical). */
+  accounts(): { address: string; scheme: SigScheme }[] {
+    return this.keys.map((k) => ({ address: k.address, scheme: k.scheme }));
+  }
+
   getKey(address: string): KeyPair | undefined {
     return this.keys.find((k) => k.address === address);
   }
@@ -67,12 +72,13 @@ export class Keyring {
     await this.persistSession();
   }
 
-  async create(password: string): Promise<string> {
-    this.keys = [KeyPair.generate()];
+  async create(password: string, scheme: SigScheme = SigScheme.Secp256k1): Promise<string> {
+    this.keys = [KeyPair.generate(scheme)];
     await this.writeVault(password);
     return this.keys[0].address;
   }
 
+  /** Import a raw 32-byte secp256k1 private key (EVM-style key). */
   async importPrivateKey(password: string, priv: Uint8Array): Promise<string> {
     const kp = KeyPair.fromPrivateKey(priv);
     if (!this.keys.find((k) => k.address === kp.address)) this.keys.push(kp);
@@ -80,9 +86,17 @@ export class Keyring {
     return kp.address;
   }
 
+  /** Import a wallet by its 32-byte seed under a chosen scheme (portable, incl. PQ). */
+  async importSeed(password: string, scheme: SigScheme, seed: Uint8Array): Promise<string> {
+    const kp = KeyPair.fromSeed(scheme, seed);
+    if (!this.keys.find((k) => k.address === kp.address)) this.keys.push(kp);
+    await this.writeVault(password);
+    return kp.address;
+  }
+
   /** Add a fresh account to an already-unlocked keyring (re-encrypts the vault). */
-  async addAccount(password: string): Promise<string> {
-    const kp = KeyPair.generate();
+  async addAccount(password: string, scheme: SigScheme = SigScheme.Secp256k1): Promise<string> {
+    const kp = KeyPair.generate(scheme);
     this.keys.push(kp);
     await this.writeVault(password);
     return kp.address;
@@ -108,9 +122,19 @@ export class Keyring {
     await chrome.storage.session.remove('unlocked');
   }
 
-  /** Reveal a private key (for backup) — password-gated by the caller. */
-  exportPrivateKey(address: string): string | undefined {
+  /**
+   * Reveal the account's portable secret for backup — password-gated by the
+   * caller. Seed-derived keys (all generated accounts, any scheme) export the
+   * wallet format `scheme ‖ seed`; a raw-imported secp256k1 key exports its
+   * 32-byte private scalar.
+   */
+  exportSecret(address: string): { scheme: SigScheme; kind: 'seed' | 'privateKey'; hex: string } | undefined {
     const k = this.getKey(address);
-    return k ? bytesToHex(k.privateKey) : undefined;
+    if (!k) return undefined;
+    try {
+      return { scheme: k.scheme, kind: 'seed', hex: bytesToHex(k.serialize()) };
+    } catch {
+      return { scheme: k.scheme, kind: 'privateKey', hex: bytesToHex(k.privateKey) };
+    }
   }
 }

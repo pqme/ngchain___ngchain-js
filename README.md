@@ -40,6 +40,27 @@ effect txs sign the **height-independent** digest so one signature spans the rev
 window; the secp256k1 signature travels in the compact **recover** envelope
 (`0x03 ‖ scheme ‖ 65-byte sig`).
 
+### Post-quantum wallets
+
+A key is derived from a 32-byte seed exactly as ngcore's `NewKeyFromSeed`
+(`SHAKE256("ngcore-keygen" ‖ scheme ‖ seed)`), so the wallet format `scheme ‖ seed`
+is portable between this SDK and the node. Alongside `secp256k1` (`0x01`), the SDK
+signs natively with the post-quantum **ML-DSA-44** (`0x11`, FIPS 204) and
+**SLH-DSA-128s** (`0x12`, FIPS 205) — deterministic, domain `"ngcore"`, validated
+byte-for-byte against ngcore vectors (`packages/sdk/test/pq-vectors.json`). PQ
+schemes have no key recovery, so their signature travels in the **full** envelope
+(`0x01 ‖ scheme ‖ pubkey ‖ sig`). `FN-DSA-512` (Falcon, `0x10`) is declared by the
+protocol but is not reproducible in pure JS (its keygen doesn't match `go-fn-dsa`);
+it needs a wasm signer.
+
+```ts
+import { KeyPair, SigScheme } from '@ngchain/sdk';
+
+const pq = KeyPair.generate(SigScheme.MLDSA44);   // or SLHDSA128
+console.log(pq.address);                           // same address ngcore derives from pq.serialize()
+const txid = await ng.transfer(pq, { to, value }); // full envelope, submitted like any tx
+```
+
 ## Browser extension
 
 ```bash

@@ -12,10 +12,10 @@
  * Effect txs (Transact/Deploy) sign the height-independent UnheightedHash, so
  * one signature is valid across the whole reveal window.
  */
-import { Envelope, Network, SigScheme, TxType } from './constants.js';
+import { Network, TxType } from './constants.js';
 import { rlpEncode } from './codec.js';
 import { addressToBytes, concatBytes, hash256 } from './crypto.js';
-import type { Signer } from './signer.js';
+import { buildEnvelope, type Signer } from './signer.js';
 
 export interface TxFields {
   network: Network;
@@ -92,12 +92,10 @@ export class Tx {
       : this.getUnsignedHash();
   }
 
-  /** Sign in place with the smallest self-contained envelope (recover form). */
+  /** Sign in place with the smallest valid envelope for the signer's scheme. */
   async signWith(signer: Signer): Promise<this> {
     this.sign = new Uint8Array();
-    const sig = await signer.signHash(this.signingHash());
-    // secp256k1 has key recovery → recover envelope: 0x03 ‖ scheme ‖ sig
-    this.sign = concatBytes(new Uint8Array([Envelope.Recover, signer.scheme]), sig);
+    this.sign = await buildEnvelope(signer, this.signingHash());
     return this;
   }
 

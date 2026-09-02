@@ -153,9 +153,11 @@ async function handlePopup(action: string, args: Record<string, unknown>): Promi
         pending: [...pending.values()].map((p) => ({ id: p.id, kind: p.kind, origin: p.origin, summary: p.summary })),
       };
     case 'create':
-      return keyring.create(String(args.password));
+      return keyring.create(String(args.password), args.scheme as number | undefined);
     case 'import':
       return keyring.importPrivateKey(String(args.password), hexToBytes(String(args.privateKey)));
+    case 'importSeed':
+      return keyring.importSeed(String(args.password), Number(args.scheme), hexToBytes(String(args.seed)));
     case 'unlock':
       await keyring.unlock(String(args.password));
       return true;
@@ -163,9 +165,9 @@ async function handlePopup(action: string, args: Record<string, unknown>): Promi
       await keyring.lock();
       return true;
     case 'addAccount':
-      return keyring.addAccount(String(args.password));
+      return keyring.addAccount(String(args.password), args.scheme as number | undefined);
     case 'export':
-      return keyring.exportPrivateKey(String(args.address));
+      return keyring.exportSecret(String(args.address));
     case 'setSettings':
       await chrome.storage.local.set({ settings: { ...(await getSettings()), ...(args.settings as object) } });
       return true;

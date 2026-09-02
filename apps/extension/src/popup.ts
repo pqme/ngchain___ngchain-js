@@ -45,6 +45,12 @@ function renderCreate(): void {
     el(`<div><h2>Create wallet</h2>
       <p class="muted">A password encrypts your key locally. There is no recovery — back up your key.</p>
       <input id="pw" type="password" placeholder="Password (min 8)" />
+      <label class="muted" for="scheme">Signature scheme</label>
+      <select id="scheme">
+        <option value="1">secp256k1 (classical)</option>
+        <option value="17">ML-DSA-44 (post-quantum)</option>
+        <option value="18">SLH-DSA-128s (post-quantum)</option>
+      </select>
       <div class="err" id="err"></div>
       <button id="go">Create new wallet</button>
       <button class="secondary" id="imp">Import a private key</button></div>`),
@@ -52,7 +58,8 @@ function renderCreate(): void {
   document.getElementById('go')!.onclick = guard(async () => {
     const pw = (document.getElementById('pw') as HTMLInputElement).value;
     if (pw.length < 8) throw new Error('password too short');
-    await bg('create', { password: pw });
+    const scheme = Number((document.getElementById('scheme') as HTMLSelectElement).value);
+    await bg('create', { password: pw, scheme });
     render();
   });
   document.getElementById('imp')!.onclick = () => renderImport();

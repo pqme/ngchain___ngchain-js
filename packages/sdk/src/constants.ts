@@ -17,15 +17,17 @@ export enum TxType {
 
 /**
  * Signature scheme tag. Partitioned: classical 0x00–0x0F, post-quantum 0x10+.
- * The SDK implements secp256k1 natively (classical, key-recoverable); the PQ
- * schemes require a wasm signer and are declared here for completeness.
+ * The SDK implements secp256k1 (classical, key-recoverable) and the post-quantum
+ * ML-DSA-44 and SLH-DSA-128s natively, all keyed from a 32-byte seed exactly as
+ * ngcore does. FN-DSA-512 (Falcon) is declared for completeness but is not
+ * derivable in pure JS — its keygen does not match go-fn-dsa (needs a wasm signer).
  */
 export enum SigScheme {
   Secp256k1 = 0x01,
   Secp256r1 = 0x02, // contract-only (never a tx-signing scheme)
-  FNDSA512 = 0x10,
-  MLDSA44 = 0x11,
-  SLHDSA128 = 0x12,
+  FNDSA512 = 0x10, // post-quantum, not supported in pure JS
+  MLDSA44 = 0x11, // post-quantum, native
+  SLHDSA128 = 0x12, // post-quantum, native
 }
 
 /** Signature envelope forms (the first byte of Tx.Sign / Commitment.Sign). */

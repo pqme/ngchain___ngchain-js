@@ -8,10 +8,10 @@
  * Like an effect tx, the commitment signs a height-independent digest, so a
  * relay can re-height it across the window without a fresh signature.
  */
-import { Envelope, Network } from './constants.js';
+import { Network } from './constants.js';
 import { rlpEncode } from './codec.js';
 import { concatBytes, hash256 } from './crypto.js';
-import type { Signer } from './signer.js';
+import { buildEnvelope, type Signer } from './signer.js';
 import { Tx } from './tx.js';
 
 export class Commitment {
@@ -46,8 +46,7 @@ export class Commitment {
 
   async signWith(signer: Signer): Promise<this> {
     this.sign = new Uint8Array();
-    const sig = await signer.signHash(this.signingHash());
-    this.sign = concatBytes(new Uint8Array([Envelope.Recover, signer.scheme]), sig);
+    this.sign = await buildEnvelope(signer, this.signingHash());
     return this;
   }
 
