@@ -1,0 +1,31 @@
+{
+  "name": "@ngchain/sdk",
+  "version": "0.1.0",
+  "description": "TypeScript SDK for ngchain: RPC client, keys/addresses, transaction building & signing, and the mandatory commit–reveal private-tx flow",
+  "type": "module",
+  "main": "./dist/index.js",
+  "module": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "files": ["dist", "src"],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "test": "node --test dist/*.test.js"
+  },
+  "dependencies": {
+    "@noble/curves": "^1.6.0",
+    "@noble/hashes": "^1.5.0",
+    "@scure/base": "^1.1.9",
+    "@ethereumjs/rlp": "^5.0.2"
+  },
+  "devDependencies": {
+    "typescript": "^5.6.3"
+  },
+  "sideEffects": false,
+  "license": "MIT"
+}

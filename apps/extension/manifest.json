@@ -1,0 +1,21 @@
+{
+  "manifest_version": 3,
+  "name": "ngchain Wallet",
+  "version": "0.1.0",
+  "description": "A non-custodial wallet for ngchain: accounts, balances, private commit–reveal transfers, and a dapp provider.",
+  "action": { "default_popup": "popup.html", "default_title": "ngchain Wallet" },
+  "background": { "service_worker": "background.js" },
+  "content_scripts": [
+    {
+      "matches": ["http://*/*", "https://*/*"],
+      "js": ["content.js"],
+      "run_at": "document_start",
+      "all_frames": false
+    }
+  ],
+  "web_accessible_resources": [
+    { "resources": ["inpage.js"], "matches": ["http://*/*", "https://*/*"] }
+  ],
+  "permissions": ["storage"],
+  "host_permissions": ["http://*/*", "https://*/*"]
+}

@@ -1,0 +1,39 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>ngchain Wallet</title>
+    <style>
+      :root { color-scheme: dark; }
+      body {
+        font: 13px/1.5 -apple-system, system-ui, sans-serif;
+        margin: 0; width: 340px; min-height: 480px;
+        background: #0b0d10; color: #e6e8ea;
+      }
+      header { padding: 12px 16px; border-bottom: 1px solid #1c2127; display:flex; align-items:center; justify-content:space-between; }
+      header b { color: #c6ff3a; letter-spacing:.3px; }
+      main { padding: 16px; }
+      h2 { font-size: 14px; margin: 0 0 10px; }
+      input, button, select {
+        font: inherit; width: 100%; box-sizing: border-box;
+        padding: 9px 10px; border-radius: 8px; border: 1px solid #2a3038;
+        background: #12151a; color: #e6e8ea; margin: 5px 0;
+      }
+      button { background: #c6ff3a; color: #0b0d10; font-weight: 600; border: none; cursor: pointer; }
+      button.secondary { background: #1a1f26; color: #e6e8ea; border: 1px solid #2a3038; }
+      .addr { font-family: ui-monospace, monospace; font-size: 11px; word-break: break-all; color: #9aa4af; }
+      .bal { font-size: 26px; font-weight: 700; margin: 6px 0; }
+      .row { display: flex; gap: 8px; }
+      .card { background: #12151a; border: 1px solid #1c2127; border-radius: 10px; padding: 12px; margin: 8px 0; }
+      .err { color: #ff6b6b; font-size: 12px; min-height: 16px; }
+      .muted { color: #7a838d; font-size: 12px; }
+      a { color: #c6ff3a; }
+    </style>
+  </head>
+  <body>
+    <header><b>ngchain</b><span class="muted" id="net"></span></header>
+    <main id="app">loading…</main>
+    <script src="popup.js"></script>
+  </body>
+</html>

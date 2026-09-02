@@ -1,0 +1,13 @@
+{
+  "name": "ngchain-js",
+  "private": true,
+  "version": "0.1.0",
+  "description": "ngchain JS SDK, browser-extension wallet, and React connect kit",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "build": "npm run build --workspaces --if-present"
+  }
+}
